@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+
+  # Portal Booking
+  portal-booking-app:
+    build:
+      context: ./portal-booking
+      dockerfile: Dockerfile
+    container_name: portal-booking-app
+    depends_on:
+      - portal-booking-db
+
+  portal-booking-nginx:
+    image: nginx:latest
+    container_name: portal-booking-nginx
+    depends_on:
+      - portal-booking-app
+
+  portal-booking-db:
+    image: mysql:8.0
+    container_name: portal-booking-db
+    environment:
+      MYSQL_ROOT_PASSWORD: sql12345678
+      MYSQL_DATABASE: booking2_db
+
+  # Layanan Ruangan
+  layanan-ruangan-app:
+    build:
+      context: ./layanan-ruangan
+      dockerfile: Dockerfile
+    container_name: layanan-ruangan-app
+    depends_on:
+      - layanan-ruangan-db
+
+  layanan-ruangan-nginx:
+    image: nginx:latest
+    container_name: layanan-ruangan-nginx
+    ports:
+      - "8001:80"
+    depends_on:
+      - layanan-ruangan-app
+
+  layanan-ruangan-db:
+    image: mysql:8.0
+    container_name: layanan-ruangan-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${LAYANAN_RUANGAN_PASS}
+      MYSQL_DATABASE: ${LAYANAN_RUANGAN_DB}
+
+volumes:
+  portal-booking-dbdata:
+  layanan-ruangan-dbdata:
